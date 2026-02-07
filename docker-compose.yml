@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  referral-system:
+    build: .
+    container_name: referral-system
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - BASE_URL=${BASE_URL:-http://localhost:3000}
+      - BOUNTY_BOARD_URL=${BOUNTY_BOARD_URL:-https://bounties.openclaw.ai}
+      - REFERRAL_BONUS_PERCENT=${REFERRAL_BONUS_PERCENT:-10}
+      - API_KEY=${API_KEY}
+      - IP_SALT=${IP_SALT:-change-me}
+      - DATABASE_PATH=/app/data/referrals.db
+    volumes:
+      - referral-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  referral-data:
+    driver: local
